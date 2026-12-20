@@ -1,0 +1,934 @@
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<script>
+    tailwind.config = {
+        important: '#sec-app',
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['Manrope', 'sans-serif'],
+                    mono: ['JetBrains Mono', 'monospace'],
+                },
+                colors: {
+                    dark: {
+                        800: '#161F33',
+                        900: '#0B1120',
+                        950: '#060A13',
+                    }
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    .t123 { padding: 0 !important; margin: 0 !important; }
+    #sec-app {
+        font-family: 'Manrope', sans-serif;
+        color: #0F172A;
+        background-color: #F4F6F9;
+        line-height: 1.6;
+        text-align: left;
+        overflow-x: hidden;
+    }
+    #sec-app .view-tab {
+        display: none;
+        animation: slideUpFade 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #sec-app .view-tab.active { display: block; }
+    @keyframes slideUpFade {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+    }
+    #sec-app .float-anim { animation: floatSlow 4s ease-in-out infinite; }
+    #sec-app .card-lift {
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    #sec-app .card-lift:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.12);
+    }
+    #sec-app .hero-mesh {
+        background-color: #0B1120;
+        background-image:
+            radial-gradient(at 85% 15%, rgba(220, 38, 38, 0.18) 0px, transparent 50%),
+            radial-gradient(at 15% 85%, rgba(37, 99, 235, 0.15) 0px, transparent 50%);
+    }
+    #sec-app button { font-family: inherit; }
+    #sec-app img { display: block; }
+    #sec-app button:focus-visible,
+    #sec-app a:focus-visible,
+    #sec-app input:focus-visible,
+    #sec-app select:focus-visible,
+    #sec-app textarea:focus-visible {
+        outline: 2px solid #0B1120;
+        outline-offset: 2px;
+    }
+</style>
+
+<div id="sec-app" class="min-h-screen flex flex-col">
+
+    <div class="bg-dark-950 text-slate-300 text-xs py-2.5 px-4 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+                </span>
+                <span class="font-medium tracking-wide text-slate-200">Инфоцентр безопасности · СПб и РФ</span>
+                <button type="button" onclick="boostRadar()" id="radar-badge" class="hidden sm:inline-flex items-center gap-1 bg-slate-800/90 hover:bg-slate-700 text-emerald-400 font-mono text-[11px] px-2 py-0.5 rounded border border-slate-700 transition cursor-pointer" title="Кликни, чтобы прокачать бдительность">
+                    <span>Бдительность:</span>
+                    <strong id="radar-val">98%</strong>
+                </button>
+            </div>
+            <div class="flex items-center gap-2.5 font-mono text-xs">
+                <span class="text-slate-500 hidden md:inline">Экстренно:</span>
+                <button type="button" onclick="copyVal('112')" class="hover:text-white transition flex items-center gap-1 bg-slate-800/90 hover:bg-red-950/60 px-2.5 py-1 rounded cursor-pointer border border-slate-700/70">
+                    <span class="text-red-400 font-bold">112</span> <span class="text-slate-400">ЕДДС</span>
+                </button>
+                <button type="button" onclick="copyVal('102')" class="hover:text-white transition flex items-center gap-1 bg-slate-800/90 hover:bg-blue-950/60 px-2.5 py-1 rounded cursor-pointer border border-slate-700/70">
+                    <span class="text-blue-400 font-bold">102</span> <span class="text-slate-400">МВД</span>
+                </button>
+                <button type="button" onclick="copyVal('84952242222')" class="hover:text-white transition hidden sm:flex items-center gap-1 bg-slate-800/90 hover:bg-amber-950/60 px-2.5 py-1 rounded cursor-pointer border border-slate-700/70">
+                    <span class="text-amber-400 font-bold">8 (495) 224-22-22</span> <span class="text-slate-400">ФСБ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="logoSecret()" class="w-10 h-10 bg-dark-900 text-white rounded-xl flex items-center justify-center hover:bg-red-600 active:scale-95 transition-all cursor-pointer border-0 shadow-sm" title="Щит на страже" aria-label="Логотип">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    </button>
+                    <button type="button" onclick="goTab('home')" class="text-left bg-transparent border-0 p-0 cursor-pointer focus:outline-none">
+                        <span class="block font-black text-xl tracking-tight text-slate-900 leading-none">ЩИТ<span class="text-red-600">.ИНФО</span></span>
+                        <span class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Антитеррор и киберзащита</span>
+                    </button>
+                </div>
+
+                <nav class="hidden lg:flex items-center gap-1.5">
+                    <button type="button" onclick="goTab('home')" data-tab="home" class="m-nav px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-900 bg-slate-100 transition border-0 cursor-pointer">
+                        Главная
+                    </button>
+                    <button type="button" onclick="goTab('drops')" data-tab="drops" class="m-nav px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 bg-transparent transition border-0 cursor-pointer">
+                        Дропы и карты
+                    </button>
+                    <button type="button" onclick="goTab('recruitment')" data-tab="recruitment" class="m-nav px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 bg-transparent transition border-0 cursor-pointer">
+                        Вербовка и «найм»
+                    </button>
+                    <button type="button" onclick="goTab('protocols')" data-tab="protocols" class="m-nav px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 bg-transparent transition border-0 cursor-pointer">
+                        Алгоритмы при ЧС
+                    </button>
+                    <button type="button" onclick="goTab('law')" data-tab="law" class="m-nav px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 bg-transparent transition border-0 cursor-pointer">
+                        Статьи УК РФ
+                    </button>
+                </nav>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="goTab('report')" class="bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md flex items-center gap-2 cursor-pointer border-0">
+                        <i data-lucide="siren" class="w-4 h-4"></i>
+                        <span>Экстренная связь</span>
+                    </button>
+                    <button type="button" onclick="toggleMob()" class="lg:hidden p-2.5 rounded-lg text-slate-700 hover:bg-slate-100 bg-transparent border-0 cursor-pointer" aria-label="Меню">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mob-drawer" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-xl">
+            <button type="button" onclick="goTab('home'); toggleMob()" class="w-full text-left block px-3.5 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-100 bg-transparent border-0">Главная сводка</button>
+            <button type="button" onclick="goTab('drops'); toggleMob()" class="w-full text-left block px-3.5 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-100 bg-transparent border-0">Дропы и отмывание денег</button>
+            <button type="button" onclick="goTab('recruitment'); toggleMob()" class="w-full text-left block px-3.5 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-100 bg-transparent border-0">Вербовка и «легкий заработок»</button>
+            <button type="button" onclick="goTab('protocols'); toggleMob()" class="w-full text-left block px-3.5 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-100 bg-transparent border-0">Алгоритмы действий при ЧС</button>
+            <button type="button" onclick="goTab('law'); toggleMob()" class="w-full text-left block px-3.5 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:bg-slate-100 bg-transparent border-0">Уголовная ответственность (УК РФ)</button>
+            <button type="button" onclick="goTab('report'); toggleMob()" class="w-full text-left block px-3.5 py-2.5 rounded-lg text-sm font-bold text-red-600 bg-red-50 border-0">Экстренная связь</button>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+
+        <section id="tab-home" class="view-tab active">
+            <div class="hero-mesh text-white border-b border-slate-800 relative overflow-hidden">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
+                    <div class="grid lg:grid-cols-12 gap-10 items-center">
+                        <div class="lg:col-span-7 space-y-6">
+                            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/15 text-xs font-mono uppercase tracking-wider text-slate-200">
+                                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                Цифровая гигиена и безопасность
+                            </div>
+                            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-[1.15] text-white">
+                                Не дай себя использовать: как распознать вербовку и схемы дропов
+                            </h1>
+                            <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                                Вербовщики и кибермошенники больше не прячутся в даркнете — они пишут в обычных чатах под видом «подработки курьером», «аренды карты» или «проверки объектов». Разбираем реальные сценарии и учимся вовремя говорить «нет».
+                            </p>
+                            <div class="flex flex-wrap gap-3.5 pt-2">
+                                <button type="button" onclick="goTab('drops')" class="bg-white text-slate-900 hover:bg-slate-100 active:scale-95 font-bold px-6 py-3.5 rounded-xl text-sm transition-all flex items-center gap-2 cursor-pointer border-0 shadow-lg">
+                                    <span>Кто такие дропы?</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="goTab('recruitment')" class="bg-white/10 hover:bg-white/15 text-white border border-white/20 font-semibold px-6 py-3.5 rounded-xl text-sm transition-all flex items-center gap-2 cursor-pointer backdrop-blur-sm">
+                                    <span>Схемы найма в Telegram</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="bg-dark-800/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-2xl float-anim">
+                                <div class="flex items-center justify-between border-b border-slate-700/80 pb-4 mb-5">
+                                    <span class="font-mono text-xs uppercase text-amber-400 font-bold tracking-wider">Чек-лист «Красные флаги»</span>
+                                    <span class="text-xs font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded">TG / WA</span>
+                                </div>
+                                <h3 class="text-lg font-bold mb-2 text-white">Вам написали с предложением работы?</h3>
+                                <p class="text-xs text-slate-400 mb-5">Если совпадает хотя бы один пункт — вас пытаются втянуть в криминал:</p>
+                                <ul class="space-y-3 text-sm mb-6 text-slate-200">
+                                    <li class="flex items-start gap-3">
+                                        <span class="w-5 h-5 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">✕</span>
+                                        <span>Просят оформить дебетовую карту или сдать свой ЛК банка «в аренду»</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="w-5 h-5 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">✕</span>
+                                        <span>Обещают от 5 000 ₽ в день за 15 минут без оформления и опыта</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="w-5 h-5 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">✕</span>
+                                        <span>Просят сделать фото или видео вокзала, вышки связи или админздания</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="w-5 h-5 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">✕</span>
+                                        <span>Предлагают «наказать обидчика» или что-то поджечь за крипту</span>
+                                    </li>
+                                </ul>
+                                <button type="button" onclick="goTab('recruitment')" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold py-3.5 rounded-xl text-sm transition-all cursor-pointer border-0 shadow-md">
+                                    Разобрать уловки вербовщиков →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">База знаний и инструкций</h2>
+                        <p class="text-slate-600 mt-1">Актуальные материалы без воды: от защиты финансов до правил поведения при ЧС</p>
+                    </div>
+                    <span class="text-xs font-mono text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200">Обновлено: 2026</span>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div onclick="goTab('drops')" class="card-lift bg-white border border-slate-200/90 hover:border-amber-400 rounded-2xl overflow-hidden cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <div class="h-1.5 bg-gradient-to-r from-amber-500 to-amber-400"></div>
+                            <div class="p-6">
+                                <span class="inline-block font-mono text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded mb-3">Финансы</span>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2 group-hover:text-amber-700 transition-colors">Дропы и карты</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Почему продажа банковской карты за 3 000 ₽ заканчивается блокировкой счетов по 161-ФЗ и уголовным делом.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-slate-900">
+                            <span>Читать разбор</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="goTab('recruitment')" class="card-lift bg-white border border-slate-200/90 hover:border-red-400 rounded-2xl overflow-hidden cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <div class="h-1.5 bg-gradient-to-r from-red-600 to-red-500"></div>
+                            <div class="p-6">
+                                <span class="inline-block font-mono text-xs font-bold bg-red-100 text-red-800 px-2.5 py-1 rounded mb-3">Антивербовка</span>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2 group-hover:text-red-700 transition-colors">Вербовка и «найм»</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Как кураторы в мессенджерах давят на жалость, жадность или страх, превращая обычных людей в исполнителей диверсий.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-slate-900">
+                            <span>Читать разбор</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-red-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="goTab('protocols')" class="card-lift bg-white border border-slate-200/90 hover:border-blue-400 rounded-2xl overflow-hidden cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <div class="h-1.5 bg-gradient-to-r from-blue-600 to-blue-500"></div>
+                            <div class="p-6">
+                                <span class="inline-block font-mono text-xs font-bold bg-blue-100 text-blue-800 px-2.5 py-1 rounded mb-3">Инструкции</span>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2 group-hover:text-blue-700 transition-colors">Алгоритмы при ЧС</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Бесхозный рюкзак в метро, звук БПЛА или стрельба в ТЦ — пошаговые памятки без паники и лишних слов.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-slate-900">
+                            <span>Открыть памятки</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="goTab('law')" class="card-lift bg-white border border-slate-200/90 hover:border-slate-500 rounded-2xl overflow-hidden cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <div class="h-1.5 bg-gradient-to-r from-slate-800 to-slate-600"></div>
+                            <div class="p-6">
+                                <span class="inline-block font-mono text-xs font-bold bg-slate-100 text-slate-800 px-2.5 py-1 rounded mb-3">Право</span>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2 group-hover:text-slate-700 transition-colors">Статьи УК РФ</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    С какого возраста наступает ответственность за диверсии и терроризм, и как закон освобождает тех, кто вовремя сообщил.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-slate-900">
+                            <span>Смотреть таблицу</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-14 bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
+                    <div class="max-w-3xl mx-auto">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-md">
+                                <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                                Мини-симулятор
+                            </span>
+                            <span class="text-xs text-slate-400">3 реальных кейса</span>
+                        </div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Тест на цифровой иммунитет</h2>
+                        <p class="text-slate-600 text-sm mb-6">Проверь, сможешь ли ты распознать ловушку до того, как она захлопнется.</p>
+
+                        <div id="quiz-box" class="bg-slate-50 border border-slate-200/90 rounded-xl p-6"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-drops" class="view-tab">
+            <div class="bg-white border-b border-slate-200 py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mb-3">
+                        <button type="button" onclick="goTab('home')" class="hover:text-slate-900 bg-transparent border-0 p-0 cursor-pointer">Главная</button>
+                        <span>/</span>
+                        <span class="text-slate-900 font-medium">Дропы и карты</span>
+                    </div>
+                    <div class="grid lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-8">
+                            <h1 class="text-3xl sm:text-4xl font-black text-slate-900">Дропперство: как «лёгкие» 3 000 ₽ за карту ломают биографию</h1>
+                            <p class="text-slate-600 text-lg mt-3">
+                                Дроп (от англ. drop) — человек, который за вознаграждение отдает свою банковскую карту, доступ в онлайн-банк или SIM-карту третьим лицам для прогона грязных денег.
+                            </p>
+                        </div>
+                        <div class="lg:col-span-4">
+                            <img src="./img/drops-hero.jpg" alt="Финансовая безопасность" loading="lazy" class="w-full h-48 object-cover rounded-xl shadow-md border border-slate-200">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 mb-6">Как устроена теневая цепочка</h2>
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="card-lift bg-white border border-slate-200 rounded-2xl p-6">
+                            <span class="inline-block font-mono text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded mb-3">01 · ТРАНЗИТНИК</span>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">«Прими и переведи»</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                На карту дропа падают деньги от обманутых пенсионеров или кураторов диверсий. Задача дропа — быстро раскидать их по другим реквизитам за 1–2% комиссии.
+                            </p>
+                        </div>
+                        <div class="card-lift bg-white border border-slate-200 rounded-2xl p-6">
+                            <span class="inline-block font-mono text-xs font-bold bg-orange-100 text-orange-800 px-2.5 py-1 rounded mb-3">02 · ОБНАЛЬЩИК</span>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">«Сними в банкомате»</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Человек в капюшоне и маске снимает наличные в банкомате и передает курьеру. Камеры банкомата фиксируют его за секунды, а организаторы остаются в тени.
+                            </p>
+                        </div>
+                        <div class="card-lift bg-white border border-slate-200 rounded-2xl p-6">
+                            <span class="inline-block font-mono text-xs font-bold bg-red-100 text-red-800 px-2.5 py-1 rounded mb-3">03 · ДРОПОВОД</span>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Вербовщик в чатах</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Ищет студентов и школьников у колледжей или в пабликах с подработкой, обещая, что «это просто для криптоарбитража, всё легально».
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-600 rounded-r-2xl p-6 sm:p-8 shadow-sm">
+                    <div class="flex flex-col sm:flex-row gap-5 items-start">
+                        <div class="p-3 bg-red-600 text-white rounded-xl shrink-0 shadow-sm">
+                            <i data-lucide="alert-octagon" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-red-950 mb-2">При чем тут финансирование терроризма?</h3>
+                            <p class="text-sm sm:text-base text-red-900 leading-relaxed mb-4">
+                                Через карты дропов оплачивается аренда конспиративных квартир, покупка компонентов для СВУ и гонорары исполнителям терактов. В суде аргумент «я не знал, чьи это деньги» не работает: владелец счета отвечает за каждую транзакцию.
+                            </p>
+                            <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm font-semibold text-red-950">
+                                <div class="bg-white/90 p-3.5 rounded-xl border border-red-200">
+                                    • Попадание в базу ЦБ РФ (161-ФЗ) — блокировка всех карт во всех банках страны
+                                </div>
+                                <div class="bg-white/90 p-3.5 rounded-xl border border-red-200">
+                                    • Иски о неосновательном обогащении: придется выплачивать украденные миллионы из своего кармана
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-recruitment" class="view-tab">
+            <div class="bg-white border-b border-slate-200 py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mb-3">
+                        <button type="button" onclick="goTab('home')" class="hover:text-slate-900 bg-transparent border-0 p-0 cursor-pointer">Главная</button>
+                        <span>/</span>
+                        <span class="text-slate-900 font-medium">Вербовка и «найм»</span>
+                    </div>
+                    <div class="max-w-4xl">
+                        <h1 class="text-3xl sm:text-4xl font-black text-slate-900">От «курьера» до диверсии: как работает вербовка</h1>
+                        <p class="text-slate-600 text-lg mt-3">
+                            Никто не пишет в лоб: «Пойдем совершать теракт». Сначала предлагают безобидную подработку на 20 минут, а потом сажают на крючок шантажа.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 mb-6">4 шага, по которым ведут жертву в мессенджере</h2>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div class="card-lift bg-white border border-slate-200 rounded-2xl p-6">
+                            <div class="text-xs font-mono font-bold text-blue-600 mb-2">ЭТАП 01 · ПРИМАНКА</div>
+                            <h3 class="font-bold text-slate-900 mb-2">Вакансия мечты</h3>
+                            <p class="text-sm text-slate-600">«Тайный покупатель», «фотограф объектов», «доставка посылок без залога». Оплата сразу на карту или в USDT.</p>
+                        </div>
+                        <div class="card-lift bg-white border border-slate-200 rounded-2xl p-6">
+                            <div class="text-xs font-mono font-bold text-amber-600 mb-2">ЭТАП 02 · ПРОВЕРКА</div>
+                            <h3 class="font-bold text-slate-900 mb-2">Мелкие поручения</h3>
+                            <p class="text-sm text-slate-600">Просят сфоткать релейный шкаф на ж/д, фасад военкомата или вышку связи. Платят 3 000 ₽, чтобы усыпить бдительность.</p>
+                        </div>
+                        <div class="card-lift bg-white border border-slate-200 rounded-2xl p-6">
+                            <div class="text-xs font-mono font-bold text-orange-600 mb-2">ЭТАП 03 · КРЮЧОК</div>
+                            <h3 class="font-bold text-slate-900 mb-2">Шантаж и запугивание</h3>
+                            <p class="text-sm text-slate-600">Тон резко меняется: «Ты уже работал на иностранную разведку, у нас есть твои фото и чеки. Не выполнишь приказ — сдадим».</p>
+                        </div>
+                        <div class="card-lift bg-white border border-slate-200 rounded-2xl p-6">
+                            <div class="text-xs font-mono font-bold text-red-600 mb-2">ЭТАП 04 · ФИНАЛ</div>
+                            <h3 class="font-bold text-slate-900 mb-2">Толкают на преступление</h3>
+                            <p class="text-sm text-slate-600">Требуют совершить поджог или заложить пакет. Сразу после этого куратор удаляет переписку и блокирует исполнителя.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-mesh text-white rounded-2xl p-6 sm:p-10 shadow-xl">
+                    <div class="grid lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-8 space-y-4">
+                            <span class="inline-block px-3 py-1 bg-red-600 text-white text-xs font-bold uppercase tracking-wider rounded-md">Схема «Спецслужбы по телефону»</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">«Помогите поймать преступников и верните свои деньги»</h2>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                Мошенники сначала выманивают у человека сбережения, а затем перезванивают под видом «следователя» или «сотрудника ФСБ». Они убеждают жертву, что деньги вернут, если «провести спецоперацию» — бросить коктейль Молотова в отделение банка или машину полиции.
+                            </p>
+                            <div class="bg-white/10 border border-white/15 p-4 rounded-xl text-sm text-amber-300 font-medium backdrop-blur-sm">
+                                <strong>Железное правило:</strong> Настоящие силовики никогда не проводят «спецоперации» руками гражданских по телефону и не просят совершать поджоги.
+                            </div>
+                        </div>
+                        <div class="lg:col-span-4 bg-white/10 border border-white/15 rounded-xl p-6 space-y-3 backdrop-blur-sm">
+                            <h3 class="font-bold text-lg text-white">Если вам пишут кураторы:</h3>
+                            <ul class="space-y-2.5 text-sm text-slate-200">
+                                <li class="flex gap-2"><span>1.</span><span>Не спорьте и не пытайтесь их «переиграть»</span></li>
+                                <li class="flex gap-2"><span>2.</span><span>Сделайте скриншоты профиля, ID и переписки</span></li>
+                                <li class="flex gap-2"><span>3.</span><span>Кидайте в ЧС и жмите «Пожаловаться»</span></li>
+                                <li class="flex gap-2"><span>4.</span><span>Передайте данные в 112 или ФСБ</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-protocols" class="view-tab">
+            <div class="bg-white border-b border-slate-200 py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mb-3">
+                        <button type="button" onclick="goTab('home')" class="hover:text-slate-900 bg-transparent border-0 p-0 cursor-pointer">Главная</button>
+                        <span>/</span>
+                        <span class="text-slate-900 font-medium">Алгоритмы при ЧС</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-black text-slate-900">Алгоритмы выживания: коротко и по делу</h1>
+                    <p class="text-slate-600 text-lg mt-3 max-w-3xl">
+                        Выберите ситуацию ниже, чтобы открыть пошаговую памятку.
+                    </p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="flex flex-wrap gap-2.5 mb-8 border-b border-slate-200 pb-5">
+                    <button type="button" onclick="setCase('item')" id="btn-case-item" class="c-btn bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer border-0 shadow-sm">
+                        1. Бесхозный предмет
+                    </button>
+                    <button type="button" onclick="setCase('uav')" id="btn-case-uav" class="c-btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+                        2. Атака БПЛА
+                    </button>
+                    <button type="button" onclick="setCase('shooting')" id="btn-case-shooting" class="c-btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+                        3. Стрельба в здании
+                    </button>
+                    <button type="button" onclick="setCase('hostage')" id="btn-case-hostage" class="c-btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+                        4. Захват заложников
+                    </button>
+                </div>
+
+                <div id="case-item" class="c-panel bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                    <div class="grid lg:grid-cols-12 gap-6 items-center">
+                        <div class="lg:col-span-8">
+                            <h2 class="text-xl font-bold text-slate-900 mb-5">Обнаружение подозрительной сумки или коробки</h2>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-5">
+                                    <h3 class="font-bold text-emerald-950 mb-3 flex items-center gap-2">
+                                        <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+                                        ДЕЛАЕМ:
+                                    </h3>
+                                    <ul class="space-y-2.5 text-sm text-emerald-900">
+                                        <li>• Спросите людей рядом — вдруг кто-то забыл пакет минуту назад.</li>
+                                        <li>• Отойдите минимум на 50–100 метров за капитальную стену или угол здания.</li>
+                                        <li>• Позвоните в <strong>112</strong>, сообщите водителю (если это транспорт) или охране.</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-red-50/80 border border-red-200 rounded-xl p-5">
+                                    <h3 class="font-bold text-red-950 mb-3 flex items-center gap-2">
+                                        <i data-lucide="ban" class="w-5 h-5 text-red-600"></i>
+                                        НЕ ДЕЛАЕМ:
+                                    </h3>
+                                    <ul class="space-y-2.5 text-sm text-red-900">
+                                        <li>• Не пинайте, не открывайте и не пытайтесь перенести находку.</li>
+                                        <li>• Не звоните по телефону прямо над сумкой — радиосигнал может сработать как детонатор.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-4">
+                            <img src="./img/item-photo.jpg" alt="Бесхозный предмет" loading="lazy" class="w-full h-56 object-cover rounded-xl border border-slate-200 shadow-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="case-uav" class="c-panel hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                    <h2 class="text-xl font-bold text-slate-900 mb-5">Угроза или пролет беспилотника (БПЛА)</h2>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <h3 class="font-bold text-slate-900">Если вы в квартире или офисе:</h3>
+                            <ul class="space-y-2 text-sm text-slate-700">
+                                <li>• Отойдите от окон — главную опасность несут осколки стекла.</li>
+                                <li>• Перейдите в ванную, коридор или кладовку (правило двух несущих стен).</li>
+                                <li>• При сирене спуститесь в подвал или паркинг по лестнице (без лифта).</li>
+                            </ul>
+                        </div>
+                        <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <h3 class="font-bold text-slate-900">Если вы на улице или в машине:</h3>
+                            <ul class="space-y-2 text-sm text-slate-700">
+                                <li>• Выйдите из транспорта и укройтесь в подземном переходе или ближайшем здании.</li>
+                                <li>• Не снимайте работу ПВО и полет дронов на телефон и не выкладывайте в сеть.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="case-shooting" class="c-panel hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                    <h2 class="text-xl font-bold text-slate-900 mb-5">Правило «Беги — Прячься — Действуй»</h2>
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/60">
+                            <span class="font-mono text-xs font-bold text-red-600">ШАГ 1</span>
+                            <h3 class="font-bold text-lg text-slate-900 mt-1 mb-2">БЕГИ</h3>
+                            <p class="text-sm text-slate-600">Есть безопасный выход — уходите сразу. Бросайте сумки, не бегите в толпе в узкие двери, при встрече со спецназом держите руки на виду.</p>
+                        </div>
+                        <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/60">
+                            <span class="font-mono text-xs font-bold text-amber-600">ШАГ 2</span>
+                            <h3 class="font-bold text-lg text-slate-900 mt-1 mb-2">ПРЯЧЬСЯ</h3>
+                            <p class="text-sm text-slate-600">Выход отрезан — запритесь в помещении, забаррикадируйте дверь шкафами, выключите свет и переведите телефон в беззвучный режим без вибрации.</p>
+                        </div>
+                        <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/60">
+                            <span class="font-mono text-xs font-bold text-slate-600">ШАГ 3</span>
+                            <h3 class="font-bold text-lg text-slate-900 mt-1 mb-2">ДЕЙСТВУЙ</h3>
+                            <p class="text-sm text-slate-600">Только в крайнем случае, если нападавший ворвался в укрытие — используйте любые тяжелые предметы для самозащиты.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="case-hostage" class="c-panel hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                    <h2 class="text-xl font-bold text-slate-900 mb-5">Если вы оказались в заложниках</h2>
+                    <ul class="space-y-3 text-sm text-slate-700 max-w-4xl">
+                        <li class="p-4 bg-slate-50 rounded-xl border border-slate-200"><strong>1. Не привлекайте внимание:</strong> не смотрите нападавшим в глаза, не спорьте и не делайте резких движений.</li>
+                        <li class="p-4 bg-slate-50 rounded-xl border border-slate-200"><strong>2. Держитесь дальше от проемов:</strong> отойдите от окон и дверей — при штурме спецподразделения работают именно через них.</li>
+                        <li class="p-4 bg-slate-50 rounded-xl border border-slate-200"><strong>3. При начале штурма:</strong> ложитесь на пол лицом вниз, закройте голову руками и не вставайте до команды бойцов.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-law" class="view-tab">
+            <div class="bg-white border-b border-slate-200 py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mb-3">
+                        <button type="button" onclick="goTab('home')" class="hover:text-slate-900 bg-transparent border-0 p-0 cursor-pointer">Главная</button>
+                        <span>/</span>
+                        <span class="text-slate-900 font-medium">Статьи УК РФ</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-black text-slate-900">Ответственность по Уголовному кодексу РФ</h1>
+                    <p class="text-slate-600 text-lg mt-3 max-w-3xl">
+                        По тяжким статьям ответственность наступает с 14 лет, а срока давности по террористическим преступлениям не существует.
+                    </p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-dark-900 text-white text-xs uppercase font-mono">
+                                    <th class="py-4 px-6">Статья УК РФ</th>
+                                    <th class="py-4 px-6">За что судят</th>
+                                    <th class="py-4 px-6">Возраст</th>
+                                    <th class="py-4 px-6">Срок наказания</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-sm">
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="py-4 px-6 font-mono font-bold text-red-600 whitespace-nowrap">Ст. 205 УК РФ</td>
+                                    <td class="py-4 px-6">
+                                        <div class="font-bold text-slate-900">Террористический акт</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">Поджог, взрыв или иные действия, устрашающие население</div>
+                                    </td>
+                                    <td class="py-4 px-6 font-semibold">с 14 лет</td>
+                                    <td class="py-4 px-6 font-bold text-slate-900">От 10 лет до пожизненного</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="py-4 px-6 font-mono font-bold text-red-600 whitespace-nowrap">Ст. 205.1 УК РФ</td>
+                                    <td class="py-4 px-6">
+                                        <div class="font-bold text-slate-900">Содействие терроризму</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">Вербовка, финансирование (включая дроп-карты), пособничество</div>
+                                    </td>
+                                    <td class="py-4 px-6 font-semibold">с 14 лет</td>
+                                    <td class="py-4 px-6 font-bold text-slate-900">От 7 до 15 лет (по ч. 1); по ч. 1.1 — до 20 лет</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="py-4 px-6 font-mono font-bold text-red-600 whitespace-nowrap">Ст. 281 УК РФ</td>
+                                    <td class="py-4 px-6">
+                                        <div class="font-bold text-slate-900">Диверсия</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">Поджог релейных шкафов на ж/д, вышек связи, трансформаторов</div>
+                                    </td>
+                                    <td class="py-4 px-6 font-semibold">с 14 лет</td>
+                                    <td class="py-4 px-6 font-bold text-slate-900">От 10 лет до пожизненного</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="py-4 px-6 font-mono font-bold text-amber-600 whitespace-nowrap">Ст. 159 / 187 УК РФ</td>
+                                    <td class="py-4 px-6">
+                                        <div class="font-bold text-slate-900">Мошенничество и неправомерный оборот средств платежей</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">Дропперство, продажа банковских карт и доступов в ЛК</div>
+                                    </td>
+                                    <td class="py-4 px-6 font-semibold">с 16 лет</td>
+                                    <td class="py-4 px-6 font-bold text-slate-900">До 6–10 лет + возмещение ущерба</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 sm:p-8">
+                    <h3 class="text-lg font-bold text-emerald-950 mb-2 flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+                        Как закон защищает тех, кто вовремя одумался
+                    </h3>
+                    <p class="text-sm text-emerald-900 leading-relaxed">
+                        Согласно примечаниям к ст. 205 и ст. 281 УК РФ, человек, которого втянули в подготовку преступления, <strong>освобождается от уголовной ответственности</strong>, если он сам и своевременно сообщил об этом в органы власти и помог предотвратить теракт или диверсию.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-report" class="view-tab">
+            <div class="hero-mesh text-white py-10 border-b border-slate-800">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h1 class="text-3xl sm:text-4xl font-black text-white">Экстренная связь</h1>
+                    <p class="text-slate-300 text-lg mt-2 max-w-2xl">
+                        Получили предложение о поджоге, скупке карт или заметили подозрительный предмет? Сохраните нужный номер и передайте информацию специалистам.
+                    </p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <div class="text-xs font-mono text-slate-500">ЕДИНАЯ СЛУЖБА СПАСЕНИЯ</div>
+                            <div class="text-3xl font-black text-red-600 font-mono mt-1">112</div>
+                            <div class="text-sm text-slate-600 mt-2">Работает даже при нулевом балансе и без SIM-карты.</div>
+                        </div>
+                        <button type="button" onclick="copyVal('112')" class="mt-5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer border-0 transition">
+                            Копировать номер
+                        </button>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <div class="text-xs font-mono text-slate-500">ТЕЛЕФОН ДОВЕРИЯ ФСБ</div>
+                            <div class="text-2xl font-black text-slate-900 font-mono mt-1">8 (495) 224-22-22</div>
+                            <div class="text-sm text-slate-600 mt-2">Круглосуточная линия по угрозам терроризма.</div>
+                        </div>
+                        <button type="button" onclick="copyVal('84952242222')" class="mt-5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer border-0 transition">
+                            Копировать номер
+                        </button>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <div class="text-xs font-mono text-slate-500">ДЕЖУРНАЯ ЧАСТЬ ПОЛИЦИИ</div>
+                            <div class="text-3xl font-black text-blue-700 font-mono mt-1">102</div>
+                            <div class="text-sm text-slate-600 mt-2">Сообщения о дроповодах и мошенниках.</div>
+                        </div>
+                        <button type="button" onclick="copyVal('102')" class="mt-5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer border-0 transition">
+                            Копировать номер
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-amber-50 border border-amber-200 rounded-2xl p-6 sm:p-8">
+                    <h2 class="text-lg font-bold text-amber-950 mb-2">Что подготовить до звонка</h2>
+                    <ul class="text-sm text-amber-900 space-y-2 leading-relaxed">
+                        <li>• <strong>Кто и где:</strong> аккаунт, номер телефона, адрес или место происшествия.</li>
+                        <li>• <strong>Когда:</strong> дата и время, когда вы зафиксировали обращение или событие.</li>
+                        <li>• <strong>Что именно:</strong> дословные формулировки, суммы, ссылки, скриншоты.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-dark-950 text-slate-400 border-t border-slate-800 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-300">ЩИТ.ИНФО</span>
+                    <span>· Информационно-просветительский проект</span>
+                </div>
+                <p>Холодная голова и критическое мышление — лучшая защита.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="pop-toast" class="fixed bottom-5 right-5 bg-dark-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 text-sm font-medium flex items-center gap-2.5 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="pop-msg">Скопировано</span>
+    </div>
+
+</div>
+
+<script>
+    (function() {
+        'use strict';
+
+        if (window.lucide) lucide.createIcons();
+
+        let shieldClicks = 0;
+        let radarScore = 98;
+
+        window.logoSecret = function() {
+            shieldClicks++;
+            if (shieldClicks === 3) {
+                notify('Режим паранойи активирован: никому не сообщайте код из СМС!');
+                shieldClicks = 0;
+            } else {
+                goTab('home');
+            }
+        };
+
+        window.boostRadar = function() {
+            if (radarScore < 100) {
+                radarScore++;
+                document.getElementById('radar-val').textContent = radarScore + '%';
+                notify('Уровень бдительности повышен до ' + radarScore + '%');
+            } else {
+                notify('Максимум 100%! Мошенники не пройдут.');
+            }
+        };
+
+        window.goTab = function(id) {
+            document.querySelectorAll('#sec-app .view-tab').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById('tab-' + id);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.m-nav').forEach(btn => {
+                if (btn.dataset.tab === id) {
+                    btn.classList.remove('text-slate-600', 'hover:bg-slate-50', 'bg-transparent');
+                    btn.classList.add('text-slate-900', 'bg-slate-100');
+                } else {
+                    btn.classList.add('text-slate-600', 'hover:bg-slate-50', 'bg-transparent');
+                    btn.classList.remove('text-slate-900', 'bg-slate-100');
+                }
+            });
+
+            const app = document.getElementById('sec-app');
+            if (app) app.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.toggleMob = function() {
+            document.getElementById('mob-drawer').classList.toggle('hidden');
+        };
+
+        window.setCase = function(id) {
+            document.querySelectorAll('.c-panel').forEach(p => p.classList.add('hidden'));
+            const panel = document.getElementById('case-' + id);
+            if (panel) panel.classList.remove('hidden');
+
+            document.querySelectorAll('.c-btn').forEach(b => {
+                b.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
+                b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-300');
+            });
+
+            const active = document.getElementById('btn-case-' + id);
+            if (active) {
+                active.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-300');
+                active.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
+            }
+        };
+
+        const cases = [
+            {
+                q: "Кейс 1: В ТГ пишут: «Нужен человек 18+ оформить карту Тинькофф/Сбер по моей ссылке и отдать курьеру. Плачу 5 000 ₽ сразу». Как поступишь?",
+                opts: [
+                    { t: "Соглашусь, деньги лишними не бывают, а карту потом закрою.", ok: false, note: "Ловушка! Ты станешь дропом. За 10 минут через карту прогонят ворованные деньги или оплату диверсии, а отвечать придется тебе." },
+                    { t: "Кину в ЧС и нажму «Пожаловаться» — передача карт незаконна.", ok: true, note: "Красава! Свои карты и доступ в онлайн-банк нельзя отдавать никому и ни за какие деньги." }
+                ]
+            },
+            {
+                q: "Кейс 2: Звонит «майор ФСБ» и говорит: «На тебя взяли кредит и перевели врагам. Чтобы снять обвинения, нужно поджечь дверь банка — это поможет поймать банду».",
+                opts: [
+                    { t: "Поверю, раз звонят из органов — надо помочь следствию.", ok: false, note: "Стоп! Настоящие сотрудники никогда не просят граждан совершать поджоги по телефону. Это вербовка на реальный срок по ст. 205 УК РФ." },
+                    { t: "Сброшу звонок и сам перезвоню в банк по номеру с обратной стороны карты.", ok: true, note: "В точку! Сбросить звонок — лучшее решение при любом давлении по телефону." }
+                ]
+            },
+            {
+                q: "Кейс 3: На остановке лежит ничейный рюкзак, из кармана торчит изолента и провода. Твои действия?",
+                opts: [
+                    { t: "Подойду поближе сфоткать для сторис и наберу 112 прямо рядом с ним.", ok: false, note: "Опасно! Нельзя подходить к подозрительным вещам и звонить рядом с ними — радиосигнал может вызвать срабатывание." },
+                    { t: "Отойду на 50–100 метров за укрытие, предупрежу людей и позвоню в 112.", ok: true, note: "Всё чётко! Безопасная дистанция и звонок специалистам спасают жизни." }
+                ]
+            }
+        ];
+
+        let step = 0;
+
+        window.drawQuiz = function() {
+            const box = document.getElementById('quiz-box');
+            if (!box) return;
+
+            if (step >= cases.length) {
+                box.innerHTML = `
+                    <div class="text-center py-5 space-y-4">
+                        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto font-bold text-xl">✓</div>
+                        <h3 class="text-xl font-bold text-slate-900">Отличный результат!</h3>
+                        <p class="text-sm text-slate-600 max-w-md mx-auto">Ты уверенно распознаешь уловки вербовщиков и знаешь базовые правила безопасности. Скинь этот сайт друзьям или младшим братьям.</p>
+                        <button type="button" onclick="restartQuiz()" class="bg-slate-900 text-white text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer border-0">
+                            Пройти ещё раз
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const cur = cases[step];
+            const htmlOpts = cur.opts.map((o, i) => `
+                <button type="button" onclick="pickOpt(${i})" class="q-opt w-full text-left p-4 rounded-xl border border-slate-300 bg-white hover:border-slate-900 transition text-sm font-medium text-slate-800 cursor-pointer">
+                    ${o.t}
+                </button>
+            `).join('');
+
+            box.innerHTML = `
+                <div class="flex justify-between items-center text-xs font-mono text-slate-500 mb-3">
+                    <span>СИТУАЦИЯ ${step + 1} / ${cases.length}</span>
+                    <span>ПРОВЕРКА ИНТУИЦИИ</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-4">${cur.q}</h3>
+                <div class="space-y-2.5">${htmlOpts}</div>
+                <div id="q-res" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+            `;
+        };
+
+        window.pickOpt = function(idx) {
+            const cur = cases[step];
+            const chosen = cur.opts[idx];
+            const res = document.getElementById('q-res');
+            const btns = document.querySelectorAll('.q-opt');
+
+            btns.forEach((b, i) => {
+                b.disabled = true;
+                if (i === idx) {
+                    b.classList.add(chosen.ok ? 'border-emerald-600' : 'border-red-600', chosen.ok ? 'bg-emerald-50' : 'bg-red-50');
+                }
+            });
+
+            if (!res) return;
+            res.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-950', 'bg-red-100', 'text-red-950');
+            res.classList.add(chosen.ok ? 'bg-emerald-100' : 'bg-red-100', chosen.ok ? 'text-emerald-950' : 'text-red-950');
+
+            res.innerHTML = `
+                <p class="font-semibold mb-3">${chosen.note}</p>
+                <button type="button" onclick="nextStep()" class="bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-slate-800 transition cursor-pointer border-0">
+                    ${step + 1 < cases.length ? 'Дальше →' : 'Завершить'}
+                </button>
+            `;
+        };
+
+        window.nextStep = function() { step++; drawQuiz(); };
+        window.restartQuiz = function() { step = 0; drawQuiz(); };
+        drawQuiz();
+
+        window.copyVal = function(val) {
+            copyToClip(val, 'Номер ' + val + ' скопирован');
+        };
+
+        function copyToClip(str, msg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(str).then(() => notify(msg)).catch(() => fallbackCopy(str, msg));
+            } else {
+                fallbackCopy(str, msg);
+            }
+        }
+
+        function fallbackCopy(str, msg) {
+            const tmp = document.createElement('textarea');
+            tmp.value = str;
+            tmp.style.position = 'fixed';
+            tmp.style.opacity = '0';
+            document.body.appendChild(tmp);
+            tmp.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            document.body.removeChild(tmp);
+            notify(msg);
+        }
+
+        function notify(txt) {
+            const t = document.getElementById('pop-toast');
+            const m = document.getElementById('pop-msg');
+            if (!t || !m) return;
+            m.textContent = txt;
+            t.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 3000);
+        }
+    })();
+</script>
